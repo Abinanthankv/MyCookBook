@@ -1,0 +1,216 @@
+[
+  {
+    "id": "masala-chai",
+    "title": "Masala Chai (Garam Chai)",
+    "category": "Beverages",
+    "prepTime": "5 min",
+    "cookTime": "10 min",
+    "servings": 2,
+    "difficulty": "Easy",
+    "description": "Classic spiced Indian tea brewed with aromatic cardamom, ginger, and rich milk.",
+    "imageUrl": "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?w=800&q=80",
+    "ingredients": [
+      "1 cup water",
+      "1 cup whole milk",
+      "2 tsp loose black tea leaves",
+      "1 inch fresh ginger, crushed",
+      "3 green cardamom pods, crushed",
+      "1 small cinnamon stick",
+      "2 tsp sugar (to taste)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Simmer spices",
+        "description": "Bring water to a boil with crushed ginger, cardamom, and cinnamon for 2–3 minutes.",
+        "tip": "Lightly crushing whole spices releases more aroma."
+      },
+      {
+        "step": 2,
+        "title": "Brew the tea",
+        "description": "Add tea leaves and sugar, then simmer for 2 minutes until deep amber.",
+        "tip": "Avoid overboiling tea leaves or the chai can turn bitter."
+      },
+      {
+        "step": 3,
+        "title": "Add milk & strain",
+        "description": "Pour in milk, bring to a gentle boil once, strain into cups, and serve hot."
+      }
+    ]
+  },
+  {
+    "id": "paneer-butter-masala",
+    "title": "Paneer Butter Masala",
+    "category": "Dinner",
+    "prepTime": "15 min",
+    "cookTime": "25 min",
+    "servings": 4,
+    "difficulty": "Medium",
+    "description": "Creamy tomato-cashew gravy simmered with soft paneer cubes, butter, and warm spices.",
+    "imageUrl": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&q=80",
+    "ingredients": [
+      "250 g paneer, cubed",
+      "3 large tomatoes, chopped",
+      "12 raw cashews, soaked",
+      "2 tbsp butter",
+      "1 tbsp ginger-garlic paste",
+      "1 tsp Kashmiri red chili powder",
+      "1/2 tsp garam masala",
+      "1/4 cup fresh cream",
+      "1 tsp dried fenugreek leaves (kasuri methi)",
+      "Salt to taste"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Make smooth puree",
+        "description": "Cook tomatoes and soaked cashews until soft, cool slightly, and blend until silky smooth."
+      },
+      {
+        "step": 2,
+        "title": "Bloom spices",
+        "description": "Melt butter in a pan, sauté ginger-garlic paste and chili powder on low heat for 1 minute.",
+        "tip": "Low heat keeps the chili powder vibrant red without burning."
+      },
+      {
+        "step": 3,
+        "title": "Simmer & finish",
+        "description": "Pour in the puree, simmer 10 minutes, add paneer, garam masala, crushed kasuri methi, and cream."
+      }
+    ]
+  },
+  {
+    "id": "mango-lassi",
+    "title": "Creamy Mango Lassi",
+    "category": "Beverages",
+    "prepTime": "5 min",
+    "cookTime": "0 min",
+    "servings": 2,
+    "difficulty": "Easy",
+    "description": "Refreshing blended yogurt and ripe mango drink finished with a pinch of cardamom.",
+    "imageUrl": "https://images.unsplash.com/photo-1527661591475-527312dd65f5?w=800&q=80",
+    "ingredients": [
+      "1 cup ripe mango chunks",
+      "1 cup plain yogurt",
+      "1/2 cup chilled milk",
+      "1 tbsp honey or sugar",
+      "1/4 tsp ground cardamom"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Blend ingredients",
+        "description": "Combine mango, yogurt, milk, sweetener, and cardamom in a blender."
+      },
+      {
+        "step": 2,
+        "title": "Chill & serve",
+        "description": "Blend until velvety smooth and pour over ice. Garnish with chopped pistachios if desired."
+      }
+    ]
+  },
+  {
+    "id": "avocado-toast",
+    "title": "Crispy Sourdough Avocado Toast",
+    "category": "Breakfast",
+    "prepTime": "5 min",
+    "cookTime": "5 min",
+    "servings": 2,
+    "difficulty": "Easy",
+    "description": "Golden toasted sourdough topped with lemony smashed avocado, chili flakes, and flaky salt.",
+    "imageUrl": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=800&q=80",
+    "ingredients": [
+      "2 slices sourdough bread",
+      "1 ripe avocado",
+      "1 tsp fresh lemon juice",
+      "1/4 tsp red chili flakes",
+      "Flaky sea salt & black pepper",
+      "1 tbsp olive oil"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Toast sourdough",
+        "description": "Toast the bread until crisp and golden brown on both sides."
+      },
+      {
+        "step": 2,
+        "title": "Smash & season",
+        "description": "Mash avocado with lemon juice, salt, and pepper, then spread generously onto the toast."
+      },
+      {
+        "step": 3,
+        "title": "Garnish",
+        "description": "Drizzle with olive oil and sprinkle chili flakes before serving immediately."
+      }
+    ]
+  },
+  {
+    "id": "garlic-butter-pasta",
+    "title": "Garlic Butter Herb Pasta",
+    "category": "Lunch",
+    "prepTime": "5 min",
+    "cookTime": "15 min",
+    "servings": 2,
+    "difficulty": "Easy",
+    "description": "Quick weeknight pasta tossed in silky garlic butter, parmesan, and fresh parsley.",
+    "imageUrl": "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&q=80",
+    "ingredients": [
+      "200 g spaghetti or fettuccine",
+      "3 tbsp unsalted butter",
+      "4 cloves garlic, thinly sliced",
+      "1/2 cup grated parmesan",
+      "2 tbsp fresh parsley, chopped",
+      "Salt & cracked black pepper"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Cook pasta",
+        "description": "Boil pasta in well-salted water until al dente. Reserve 1/2 cup of pasta water."
+      },
+      {
+        "step": 2,
+        "title": "Sauté garlic",
+        "description": "Melt butter over medium-low heat and gently cook garlic until fragrant and lightly golden."
+      },
+      {
+        "step": 3,
+        "title": "Emulsify & serve",
+        "description": "Toss pasta with garlic butter, a splash of pasta water, parmesan, and fresh parsley."
+      }
+    ]
+  },
+  {
+    "id": "chocolate-mug-cake",
+    "title": "2-Minute Chocolate Mug Cake",
+    "category": "Desserts",
+    "prepTime": "2 min",
+    "cookTime": "2 min",
+    "servings": 1,
+    "difficulty": "Easy",
+    "description": "Warm, fudgy single-serve chocolate cake made right in a mug.",
+    "imageUrl": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=80",
+    "ingredients": [
+      "4 tbsp all-purpose flour",
+      "2 tbsp cocoa powder",
+      "3 tbsp sugar",
+      "1/4 tsp baking powder",
+      "3 tbsp milk",
+      "1 tbsp melted butter or oil"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Mix batter",
+        "description": "Whisk dry ingredients in a microwave-safe mug, then stir in milk and melted butter until smooth."
+      },
+      {
+        "step": 2,
+        "title": "Microwave",
+        "description": "Microwave on high for 60–90 seconds until puffed and set. Let cool 1 minute before eating.",
+        "tip": "Top with a scoop of vanilla ice cream while warm."
+      }
+    ]
+  }
+]
