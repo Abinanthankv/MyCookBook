@@ -70,17 +70,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Cache Android NDK, CMake & SDK components
+      - name: Cache Android NDK & CMake
         uses: actions/cache@v4
         with:
           path: |
-            ${{ env.ANDROID_HOME }}/ndk
-            ${{ env.ANDROID_HOME }}/cmake
-            ${{ env.ANDROID_HOME }}/build-tools
-            ${{ env.ANDROID_HOME }}/platforms
-          key: ${{ runner.os }}-android-sdk-${{ hashFiles('flutter_app/android/app/build.gradle.kts', 'flutter_app/android/settings.gradle.kts') }}
+            /usr/local/lib/android/sdk/ndk
+            /usr/local/lib/android/sdk/cmake
+          key: ${{ runner.os }}-android-ndk-cmake-${{ hashFiles('flutter_app/android/app/build.gradle.kts', 'flutter_app/android/settings.gradle.kts') }}
           restore-keys: |
-            ${{ runner.os }}-android-sdk-
+            ${{ runner.os }}-android-ndk-cmake-
 
       - name: Install dependencies
         run: flutter pub get
