@@ -20,14 +20,15 @@ Watch this cooking YouTube video carefully and extract the recipe in BOTH Englis
   "servings": 2,
   "difficulty": "Easy|Medium|Hard",
   "description": "One sentence summary of the dish in English.",
-  "ingredients": ["quantity unit ingredient", "..."],
+  "ingredients": ["exact quantity unit ingredient (e.g. 2 level tbsp chana dal)", "..."],
   "steps": [
     {
       "step": 1,
       "title": "Short step title",
       "description": "Clear instruction for this step.",
+      "ingredients": ["exact quantity unit ingredient used ONLY in this step", "..."],
       "tip": "Optional helpful tip or null",
-      "note": "Specific things, cues, or warnings mentioned in the video for this step, or null",
+      "note": "Specific things, cues, flame level, or warnings mentioned in the video for this step, or null",
       "timerSeconds": 120
     }
   ],
@@ -35,12 +36,13 @@ Watch this cooking YouTube video carefully and extract the recipe in BOTH Englis
     "ta": {
       "title": "Recipe Title in Tamil",
       "description": "One sentence summary in Tamil.",
-      "ingredients": ["ingredients translated into Tamil", "..."],
+      "ingredients": ["exact quantity and ingredients translated into Tamil", "..."],
       "steps": [
         {
           "step": 1,
           "title": "Short step title in Tamil",
           "description": "Clear instruction in Tamil.",
+          "ingredients": ["step-specific ingredients with exact quantities in Tamil", "..."],
           "tip": "Optional helpful tip in Tamil or null",
           "note": "Video note translated into Tamil or null"
         }
@@ -54,11 +56,12 @@ Watch this cooking YouTube video carefully and extract the recipe in BOTH Englis
     }
   }
 }
-Rules:
-- If the video mentions a specific timing for a step (e.g. boil for 2 minutes, sauté for 90 seconds), set "timerSeconds" to that duration in whole seconds (otherwise null).
-- If the video mentions specific cues, substitutions, or warnings in a step (e.g. "keep flame low", "do not cover"), put them in "note".
-- For videoSteps.steps, map each step number (as a string key) to its approximate start timestamp in whole seconds.
-- Always include the full Tamil translation under translations.ta matching every ingredient and step.
+CRITICAL RULES:
+- Per-step "ingredients": For every step that adds, roasts, blends, or uses ingredients, list EACH ingredient separately with its exact spoken or on-screen measurement (tablespoon/tbsp, teaspoon/tsp, level, heaped, cup, pinch, grams, count, etc.). Never merge multiple ingredients into one string.
+- Timestamps in "videoSteps.steps": MUST be the EXACT START second when that step BEGINS in the video (when the cook first starts that action), NEVER the end of the step or when showing the finished result. Convert MM:SS accurately as (MM * 60 + SS). Timestamps must be strictly non-decreasing (step 1 <= step 2 <= step 3 ...).
+- If the video mentions a specific timing for a step (e.g. roast for 2 minutes, boil for 90 seconds), set "timerSeconds" to that duration in whole seconds (otherwise null).
+- If the video mentions specific cues, substitutions, flame levels, or warnings in a step (e.g. "keep flame low", "do not turn black"), put them in "note".
+- Always include the full Tamil translation under translations.ta matching every ingredient and every step (including per-step ingredients).
 Return ONLY valid JSON with no markdown code fences.
 ''';
 

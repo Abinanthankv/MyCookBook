@@ -18,7 +18,7 @@ class AppUpdateInfo {
 }
 
 class UpdateService {
-  static const String currentVersion = '0.01';
+  static const String currentVersion = '0.02';
   static const String _latestReleaseUrl =
       'https://api.github.com/repos/Abinanthankv/MyCookBook/releases/latest';
 

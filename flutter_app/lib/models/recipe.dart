@@ -2,6 +2,7 @@ class RecipeStep {
   final int step;
   final String title;
   final String description;
+  final List<String> ingredients;
   final String? tip;
   final String? note;
   final int? timerSeconds;
@@ -11,6 +12,7 @@ class RecipeStep {
     required this.step,
     required this.title,
     required this.description,
+    this.ingredients = const [],
     this.tip,
     this.note,
     this.timerSeconds,
@@ -22,10 +24,14 @@ class RecipeStep {
       step: (json['step'] as num?)?.toInt() ?? 1,
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
+      ingredients: (json['ingredients'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
       tip: json['tip'] as String?,
       note: json['note'] as String?,
       timerSeconds: (json['timerSeconds'] as num?)?.toInt(),
-      videoTimestampSeconds: timestamp ?? (json['videoTimestampSeconds'] as num?)?.toInt(),
+      videoTimestampSeconds:
+          timestamp ?? (json['videoTimestampSeconds'] as num?)?.toInt(),
     );
   }
 
@@ -33,6 +39,7 @@ class RecipeStep {
         'step': step,
         'title': title,
         'description': description,
+        if (ingredients.isNotEmpty) 'ingredients': ingredients,
         if (tip != null) 'tip': tip,
         if (note != null) 'note': note,
         if (timerSeconds != null) 'timerSeconds': timerSeconds,
@@ -143,6 +150,7 @@ class Recipe {
         step: base.step,
         title: t.title.isNotEmpty ? t.title : base.title,
         description: t.description.isNotEmpty ? t.description : base.description,
+        ingredients: t.ingredients.isNotEmpty ? t.ingredients : base.ingredients,
         tip: t.tip ?? base.tip,
         note: t.note ?? base.note,
         timerSeconds: t.timerSeconds ?? base.timerSeconds,

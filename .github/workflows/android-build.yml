@@ -9,7 +9,7 @@ on:
       version:
         description: "Release version (e.g. 0.02)"
         required: false
-        default: "0.01"
+        default: "0.02"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -20,7 +20,7 @@ permissions:
 
 env:
   APP_NAME: Mycookbook
-  APP_VERSION: ${{ github.event.inputs.version || '0.01' }}
+  APP_VERSION: ${{ github.event.inputs.version || '0.02' }}
   BUILD_NUMBER: ${{ github.run_number }}
   GRADLE_OPTS: "-Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Dorg.gradle.workers.max=4"
 

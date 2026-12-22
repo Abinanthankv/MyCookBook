@@ -30,6 +30,7 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
   int _timerDurationSeconds = 0;
   int _remainingSeconds = 0;
   bool _timerRunning = false;
+  final Map<int, Set<int>> _checkedStepIngredients = {};
 
   List<RecipeStep> get _steps => widget.recipe.localizedSteps(_language);
   RecipeStep get _currentStep => _steps[_currentIndex];
@@ -219,11 +220,18 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                     const SizedBox(height: 8),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: Text(
-                        '${isTamil ? 'வீடியோ நேரம்' : 'Video timestamp'}: ${TimeFormatter.formatSeconds(_currentStep.videoTimestampSeconds!)}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      child: ActionChip(
+                        avatar: const Icon(Icons.replay, size: 16),
+                        label: Text(
+                          '${isTamil ? 'தொடக்கம்' : 'Step start'}: ${TimeFormatter.formatSeconds(_currentStep.videoTimestampSeconds!)}',
                         ),
+                        onPressed: () {
+                          final ts = _currentStep.videoTimestampSeconds!;
+                          _ytController!.seekTo(
+                            seconds: ts.toDouble(),
+                            allowSeekAhead: true,
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -244,6 +252,61 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                   _currentStep.description,
                   style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
                 ),
+                if (_currentStep.ingredients.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isTamil
+                                ? 'இந்தப் படிக்குத் தேவையான பொருட்கள்'
+                                : 'Step Ingredients',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          ..._currentStep.ingredients
+                              .asMap()
+                              .entries
+                              .map((entry) {
+                            final ingIndex = entry.key;
+                            final ingText = entry.value;
+                            final checkedSet = _checkedStepIngredients
+                                .putIfAbsent(_currentIndex, () => <int>{});
+                            final isChecked = checkedSet.contains(ingIndex);
+                            return CheckboxListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              value: isChecked,
+                              onChanged: (val) {
+                                setState(() {
+                                  if (val == true) {
+                                    checkedSet.add(ingIndex);
+                                  } else {
+                                    checkedSet.remove(ingIndex);
+                                  }
+                                });
+                              },
+                              title: Text(
+                                ingText,
+                                style: TextStyle(
+                                  decoration: isChecked
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 if (_currentStep.note != null &&
                     _currentStep.note!.isNotEmpty) ...[
                   const SizedBox(height: 16),
