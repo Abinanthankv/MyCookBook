@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/recipe.dart';
 import '../providers/cookbook_provider.dart';
+import '../utils/time_formatter.dart';
+import 'cooking_mode_screen.dart';
 
 class RecipeDetailScreen extends StatelessWidget {
   final Recipe recipe;
@@ -172,14 +174,21 @@ class RecipeDetailScreen extends StatelessWidget {
                             Align(
                               alignment: Alignment.centerLeft,
                               child: TextButton.icon(
-                                onPressed: () => _openVideo(
-                                  context,
-                                  startSeconds: step.videoTimestampSeconds,
-                                ),
+                                onPressed: () {
+                                  final idx = recipe.steps.indexOf(step);
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => CookingModeScreen(
+                                        recipe: recipe,
+                                        initialStepIndex: idx >= 0 ? idx : 0,
+                                      ),
+                                    ),
+                                  );
+                                },
                                 icon: const Icon(Icons.play_circle_outline,
                                     size: 18),
                                 label: Text(
-                                  'Watch step (${step.videoTimestampSeconds}s)',
+                                  'Watch step (${TimeFormatter.formatSeconds(step.videoTimestampSeconds!)})',
                                 ),
                               ),
                             ),
@@ -217,13 +226,14 @@ class RecipeDetailScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          provider.logCooked(recipe);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Logged "${recipe.title}" as cooked!')),
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => CookingModeScreen(recipe: recipe),
+            ),
           );
         },
-        icon: const Icon(Icons.check_circle_outline),
-        label: const Text('Mark Cooked'),
+        icon: const Icon(Icons.play_arrow),
+        label: const Text('Start Cooking'),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {

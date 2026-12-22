@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/cookbook_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/gemini_recipe_service.dart';
+import '../services/update_service.dart';
 import '../theme/app_themes.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -256,6 +257,76 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   }
                 }
               },
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'About & Updates',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                const ListTile(
+                  leading: Icon(Icons.info_outline),
+                  title: Text('Mycookbook'),
+                  subtitle: Text('Version v${UpdateService.currentVersion}'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.article_outlined),
+                  title: const Text('Changelog'),
+                  subtitle: const Text('See what changed in this version'),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: const Text(
+                        'Changelog (v${UpdateService.currentVersion})',
+                      ),
+                      content: const SingleChildScrollView(
+                        child: Text(
+                          '• Adaptive Material 3 UI for phones, foldables, and tablets\n'
+                          '• Theme presets: Fresh Harvest, Modern Bistro, Cinnamon & Spice\n'
+                          '• Gemini API key settings & YouTube recipe JSON importer\n'
+                          '• In-app YouTube playback with step-by-step Cooking Mode\n'
+                          '• Built-in countdown timer & human-readable timestamps\n'
+                          '• In-app OTA update checks via GitHub Releases',
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          child: const Text('Close'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.system_update_alt),
+                  title: const Text('Check for updates'),
+                  subtitle: const Text('Check GitHub Releases for a newer version'),
+                  onTap: () async {
+                    final update = await UpdateService.checkForUpdate();
+                    if (!context.mounted) return;
+                    if (update != null) {
+                      await UpdateService.showUpdateDialog(context, update);
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'You are on the latest version (v${UpdateService.currentVersion}).',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                ),
+              ],
             ),
           ),
         ],
