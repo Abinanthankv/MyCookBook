@@ -23,20 +23,62 @@
         "step": 1,
         "title": "Simmer spices",
         "description": "Bring water to a boil with crushed ginger, cardamom, and cinnamon for 2–3 minutes.",
-        "tip": "Lightly crushing whole spices releases more aroma."
+        "tip": "Lightly crushing whole spices releases more aroma.",
+        "note": "Keep the flame on medium so the water does not evaporate too fast.",
+        "timerSeconds": 120
       },
       {
         "step": 2,
         "title": "Brew the tea",
         "description": "Add tea leaves and sugar, then simmer for 2 minutes until deep amber.",
-        "tip": "Avoid overboiling tea leaves or the chai can turn bitter."
+        "tip": "Avoid overboiling tea leaves or the chai can turn bitter.",
+        "note": "Adjust sugar level here before adding milk.",
+        "timerSeconds": 120
       },
       {
         "step": 3,
         "title": "Add milk & strain",
-        "description": "Pour in milk, bring to a gentle boil once, strain into cups, and serve hot."
+        "description": "Pour in milk, bring to a gentle boil once, strain into cups, and serve hot.",
+        "note": "Turn off heat right as the milk rises to prevent boiling over."
       }
-    ]
+    ],
+    "translations": {
+      "ta": {
+        "title": "மசாலா சாய் (சூடான டீ)",
+        "description": "ஏலக்காய், இஞ்சி மற்றும் பாலுடன் காய்ச்சிய சுவையான மசாலா தேநீர்.",
+        "ingredients": [
+          "1 கப் தண்ணீர்",
+          "1 கப் முழு பால்",
+          "2 தேக்கரண்டி டீ தூள்",
+          "1 அங்குலம் இஞ்சி, தட்டியது",
+          "3 பச்சை ஏலக்காய், தட்டியது",
+          "1 சிறிய பட்டை துண்டு",
+          "2 தேக்கரண்டி சர்க்கரை (தேவைக்கேற்ப)"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "மசாலாக்களை கொதிக்க விடவும்",
+            "description": "தட்டிய இஞ்சி, ஏலக்காய் மற்றும் பட்டையை தண்ணீரில் சேர்த்து 2–3 நிமிடங்கள் கொதிக்க விடவும்.",
+            "tip": "மசாலாக்களை லேசாக தட்டிச் சேர்த்தால் மணம் நன்றாக வரும்.",
+            "note": "தண்ணீர் அதிகமாக வற்றாமல் இருக்க அடுப்பை மிதமான தீயில் வைக்கவும்."
+          },
+          {
+            "step": 2,
+            "title": "டீ தூள் சேர்த்து காய்ச்சவும்",
+            "description": "டீ தூள் மற்றும் சர்க்கரை சேர்த்து 2 நிமிடங்கள் அடர் நிறம் வரும் வரை காய்ச்சவும்.",
+            "tip": "டீ தூளை அதிக நேரம் கொதிக்க விட்டால் கசப்பு சுவை வரலாம்.",
+            "note": "பால் சேர்க்கும் முன் இனிப்பைச் சரிபார்த்துக் கொள்ளவும்."
+          },
+          {
+            "step": 3,
+            "title": "பால் சேர்த்து வடிகட்டவும்",
+            "description": "பால் ஊற்றி ஒரு முறை நன்கு பொங்கியதும் வடிகட்டி சூடாகப் பரிமாறவும்.",
+            "note": "பால் பொங்கி வழியாமல் இருக்க உடனே அடுப்பை அணைக்கவும்."
+          }
+        ]
+      }
+    }
   },
   {
     "id": "paneer-butter-masala",

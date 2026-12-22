@@ -3,6 +3,8 @@ class RecipeStep {
   final String title;
   final String description;
   final String? tip;
+  final String? note;
+  final int? timerSeconds;
   final int? videoTimestampSeconds;
 
   const RecipeStep({
@@ -10,6 +12,8 @@ class RecipeStep {
     required this.title,
     required this.description,
     this.tip,
+    this.note,
+    this.timerSeconds,
     this.videoTimestampSeconds,
   });
 
@@ -19,7 +23,9 @@ class RecipeStep {
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
       tip: json['tip'] as String?,
-      videoTimestampSeconds: timestamp,
+      note: json['note'] as String?,
+      timerSeconds: (json['timerSeconds'] as num?)?.toInt(),
+      videoTimestampSeconds: timestamp ?? (json['videoTimestampSeconds'] as num?)?.toInt(),
     );
   }
 
@@ -28,6 +34,43 @@ class RecipeStep {
         'title': title,
         'description': description,
         if (tip != null) 'tip': tip,
+        if (note != null) 'note': note,
+        if (timerSeconds != null) 'timerSeconds': timerSeconds,
+      };
+}
+
+class RecipeTranslation {
+  final String title;
+  final String description;
+  final List<String> ingredients;
+  final List<RecipeStep> steps;
+
+  const RecipeTranslation({
+    required this.title,
+    required this.description,
+    required this.ingredients,
+    required this.steps,
+  });
+
+  factory RecipeTranslation.fromJson(Map<String, dynamic> json) {
+    final rawSteps = json['steps'] as List<dynamic>? ?? const [];
+    return RecipeTranslation(
+      title: json['title'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+      ingredients: (json['ingredients'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      steps: rawSteps
+          .map((item) => RecipeStep.fromJson(item as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'title': title,
+        'description': description,
+        'ingredients': ingredients,
+        'steps': steps.map((s) => s.toJson()).toList(),
       };
 }
 
@@ -44,6 +87,7 @@ class Recipe {
   final String? videoUrl;
   final List<String> ingredients;
   final List<RecipeStep> steps;
+  final Map<String, RecipeTranslation> translations;
 
   const Recipe({
     required this.id,
@@ -58,7 +102,54 @@ class Recipe {
     this.videoUrl,
     required this.ingredients,
     required this.steps,
+    this.translations = const {},
   });
+
+  bool get hasTamil => translations.containsKey('ta');
+
+  String localizedTitle(String lang) {
+    if (lang != 'en' && translations[lang]?.title.isNotEmpty == true) {
+      return translations[lang]!.title;
+    }
+    return title;
+  }
+
+  String localizedDescription(String lang) {
+    if (lang != 'en' && translations[lang]?.description.isNotEmpty == true) {
+      return translations[lang]!.description;
+    }
+    return description;
+  }
+
+  List<String> localizedIngredients(String lang) {
+    if (lang != 'en' && translations[lang]?.ingredients.isNotEmpty == true) {
+      return translations[lang]!.ingredients;
+    }
+    return ingredients;
+  }
+
+  List<RecipeStep> localizedSteps(String lang) {
+    if (lang == 'en') return steps;
+    final translated = translations[lang]?.steps;
+    if (translated == null || translated.isEmpty) return steps;
+
+    // Preserve video timestamps and explicit timerSeconds from the base steps
+    // if the translation didn't repeat them.
+    return List.generate(steps.length, (i) {
+      final base = steps[i];
+      if (i >= translated.length) return base;
+      final t = translated[i];
+      return RecipeStep(
+        step: base.step,
+        title: t.title.isNotEmpty ? t.title : base.title,
+        description: t.description.isNotEmpty ? t.description : base.description,
+        tip: t.tip ?? base.tip,
+        note: t.note ?? base.note,
+        timerSeconds: t.timerSeconds ?? base.timerSeconds,
+        videoTimestampSeconds: base.videoTimestampSeconds,
+      );
+    });
+  }
 
   factory Recipe.fromJson(Map<String, dynamic> json) {
     final videoSteps = json['videoSteps'] as Map<String, dynamic>?;
@@ -72,6 +163,16 @@ class Recipe {
       final ts = (stepTimestamps?[stepKey] as num?)?.toInt();
       return RecipeStep.fromJson(map, timestamp: ts);
     }).toList();
+
+    final rawTranslations = json['translations'] as Map<String, dynamic>?;
+    final parsedTranslations = <String, RecipeTranslation>{};
+    if (rawTranslations != null) {
+      rawTranslations.forEach((key, value) {
+        if (value is Map<String, dynamic>) {
+          parsedTranslations[key] = RecipeTranslation.fromJson(value);
+        }
+      });
+    }
 
     return Recipe(
       id: json['id'] as String? ?? '',
@@ -88,6 +189,7 @@ class Recipe {
           .map((e) => e.toString())
           .toList(),
       steps: parsedSteps,
+      translations: parsedTranslations,
     );
   }
 
@@ -115,6 +217,10 @@ class Recipe {
         },
       'ingredients': ingredients,
       'steps': steps.map((s) => s.toJson()).toList(),
+      if (translations.isNotEmpty)
+        'translations': translations.map(
+          (key, value) => MapEntry(key, value.toJson()),
+        ),
     };
   }
 }

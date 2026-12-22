@@ -9,11 +9,13 @@ import '../utils/time_formatter.dart';
 class CookingModeScreen extends StatefulWidget {
   final Recipe recipe;
   final int initialStepIndex;
+  final String initialLanguage;
 
   const CookingModeScreen({
     super.key,
     required this.recipe,
     this.initialStepIndex = 0,
+    this.initialLanguage = 'en',
   });
 
   @override
@@ -22,17 +24,20 @@ class CookingModeScreen extends StatefulWidget {
 
 class _CookingModeScreenState extends State<CookingModeScreen> {
   late int _currentIndex;
+  late String _language;
   YoutubePlayerController? _ytController;
   Timer? _countdownTimer;
   int _timerDurationSeconds = 0;
   int _remainingSeconds = 0;
   bool _timerRunning = false;
 
-  RecipeStep get _currentStep => widget.recipe.steps[_currentIndex];
+  List<RecipeStep> get _steps => widget.recipe.localizedSteps(_language);
+  RecipeStep get _currentStep => _steps[_currentIndex];
 
   @override
   void initState() {
     super.initState();
+    _language = widget.initialLanguage;
     _currentIndex = widget.initialStepIndex.clamp(
       0,
       widget.recipe.steps.isEmpty ? 0 : widget.recipe.steps.length - 1,
@@ -48,7 +53,7 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
     if (videoId == null || videoId.isEmpty) return;
 
     final startSeconds =
-        widget.recipe.steps.isNotEmpty ? _currentStep.videoTimestampSeconds : null;
+        _steps.isNotEmpty ? _currentStep.videoTimestampSeconds : null;
 
     _ytController = YoutubePlayerController.fromVideoId(
       videoId: videoId,
@@ -60,20 +65,24 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
   void _setupTimerForCurrentStep() {
     _countdownTimer?.cancel();
     _timerRunning = false;
-    if (widget.recipe.steps.isEmpty) {
+    if (_steps.isEmpty) {
       _timerDurationSeconds = 0;
       _remainingSeconds = 0;
       return;
     }
-    final parsed = TimeFormatter.parseStepDurationSeconds(
-      '${_currentStep.title} ${_currentStep.description}',
-    );
-    _timerDurationSeconds = parsed ?? 0;
+    final explicit = _currentStep.timerSeconds;
+    final baseStep = widget.recipe.steps[_currentIndex];
+    final parsed = explicit ??
+        baseStep.timerSeconds ??
+        TimeFormatter.parseStepDurationSeconds(
+          '${baseStep.title} ${baseStep.description}',
+        );
+    _timerDurationSeconds = (parsed != null && parsed > 0) ? parsed : 0;
     _remainingSeconds = _timerDurationSeconds;
   }
 
   void _goToStep(int index) {
-    if (index < 0 || index >= widget.recipe.steps.length) return;
+    if (index < 0 || index >= _steps.length) return;
     setState(() {
       _currentIndex = index;
       _setupTimerForCurrentStep();
@@ -83,6 +92,12 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
     if (_ytController != null && ts != null) {
       _ytController!.seekTo(seconds: ts.toDouble(), allowSeekAhead: true);
     }
+  }
+
+  void _toggleLanguage() {
+    setState(() {
+      _language = _language == 'en' ? 'ta' : 'en';
+    });
   }
 
   void _toggleTimer() {
@@ -109,7 +124,11 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Timer finished for Step ${_currentStep.step}!'),
+            content: Text(
+              _language == 'ta'
+                  ? 'படி ${_currentStep.step}-இன் டைமர் முடிந்தது!'
+                  : 'Timer finished for Step ${_currentStep.step}!',
+            ),
           ),
         );
       } else {
@@ -131,7 +150,11 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Logged "${widget.recipe.title}" as cooked!'),
+        content: Text(
+          _language == 'ta'
+              ? '"${widget.recipe.localizedTitle(_language)}" சமைத்ததாகப் பதிவு செய்யப்பட்டது!'
+              : 'Logged "${widget.recipe.title}" as cooked!',
+        ),
       ),
     );
     Navigator.of(context).pop();
@@ -147,11 +170,12 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final totalSteps = widget.recipe.steps.length;
+    final totalSteps = _steps.length;
+    final isTamil = _language == 'ta';
 
     if (totalSteps == 0) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.recipe.title)),
+        appBar: AppBar(title: Text(widget.recipe.localizedTitle(_language))),
         body: const Center(child: Text('No steps available for this recipe.')),
       );
     }
@@ -162,7 +186,22 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Step ${_currentIndex + 1} of $totalSteps'),
+        title: Text(
+          isTamil
+              ? 'படி ${_currentIndex + 1} / $totalSteps'
+              : 'Step ${_currentIndex + 1} of $totalSteps',
+        ),
+        actions: [
+          if (widget.recipe.hasTamil)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextButton.icon(
+                onPressed: _toggleLanguage,
+                icon: const Icon(Icons.translate, size: 18),
+                label: Text(isTamil ? 'English' : 'தமிழ்'),
+              ),
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -181,7 +220,7 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
-                        'Video timestamp: ${TimeFormatter.formatSeconds(_currentStep.videoTimestampSeconds!)}',
+                        '${isTamil ? 'வீடியோ நேரம்' : 'Video timestamp'}: ${TimeFormatter.formatSeconds(_currentStep.videoTimestampSeconds!)}',
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -193,7 +232,9 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                 Text(
                   _currentStep.title.isNotEmpty
                       ? _currentStep.title
-                      : 'Step ${_currentStep.step}',
+                      : (isTamil
+                          ? 'படி ${_currentStep.step}'
+                          : 'Step ${_currentStep.step}'),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -203,9 +244,53 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                   _currentStep.description,
                   style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
                 ),
+                if (_currentStep.note != null &&
+                    _currentStep.note!.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Card(
+                    color: theme.colorScheme.tertiaryContainer
+                        .withValues(alpha: 0.65),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.sticky_note_2_outlined,
+                            color: theme.colorScheme.onTertiaryContainer,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isTamil ? 'வீடியோ குறிப்பு' : 'Video Note',
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color:
+                                        theme.colorScheme.onTertiaryContainer,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _currentStep.note!,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color:
+                                        theme.colorScheme.onTertiaryContainer,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 if (_currentStep.tip != null &&
                     _currentStep.tip!.isNotEmpty) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Card(
                     color: theme.colorScheme.secondaryContainer
                         .withValues(alpha: 0.6),
@@ -240,7 +325,7 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                       child: Column(
                         children: [
                           Text(
-                            'Step Timer (${TimeFormatter.formatSeconds(_timerDurationSeconds)})',
+                            '${isTamil ? 'டைமர்' : 'Step Timer'} (${TimeFormatter.formatSeconds(_timerDurationSeconds)})',
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -267,13 +352,17 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                                       ? Icons.pause
                                       : Icons.play_arrow,
                                 ),
-                                label: Text(_timerRunning ? 'Pause' : 'Start'),
+                                label: Text(
+                                  _timerRunning
+                                      ? (isTamil ? 'நிறுத்து' : 'Pause')
+                                      : (isTamil ? 'தொடங்கு' : 'Start'),
+                                ),
                               ),
                               const SizedBox(width: 12),
                               OutlinedButton.icon(
                                 onPressed: _resetTimer,
                                 icon: const Icon(Icons.replay),
-                                label: const Text('Reset'),
+                                label: Text(isTamil ? 'மீட்டமை' : 'Reset'),
                               ),
                             ],
                           ),
@@ -292,9 +381,10 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: isFirst ? null : () => _goToStep(_currentIndex - 1),
+                      onPressed:
+                          isFirst ? null : () => _goToStep(_currentIndex - 1),
                       icon: const Icon(Icons.arrow_back),
-                      label: const Text('Previous'),
+                      label: Text(isTamil ? 'முந்தையது' : 'Previous'),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -304,9 +394,15 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                           ? _finishCooking
                           : () => _goToStep(_currentIndex + 1),
                       icon: Icon(
-                        isLast ? Icons.check_circle_outline : Icons.arrow_forward,
+                        isLast
+                            ? Icons.check_circle_outline
+                            : Icons.arrow_forward,
                       ),
-                      label: Text(isLast ? 'Finish' : 'Next Step'),
+                      label: Text(
+                        isLast
+                            ? (isTamil ? 'முடிந்தது' : 'Finish')
+                            : (isTamil ? 'அடுத்த படி' : 'Next Step'),
+                      ),
                     ),
                   ),
                 ],

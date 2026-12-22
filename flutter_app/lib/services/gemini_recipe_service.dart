@@ -10,25 +10,43 @@ class GeminiRecipeService {
   ];
 
   static const String _prompt = '''
-Watch this cooking YouTube video carefully and extract the recipe as strict JSON matching this exact schema:
+Watch this cooking YouTube video carefully and extract the recipe in BOTH English and Tamil as strict JSON matching this exact schema:
 {
   "id": "kebab-case-slug",
-  "title": "Recipe Title",
+  "title": "Recipe Title in English",
   "category": "Breakfast|Lunch|Dinner|Beverages|Desserts|Snacks",
   "prepTime": "10 min",
   "cookTime": "20 min",
   "servings": 2,
   "difficulty": "Easy|Medium|Hard",
-  "description": "One sentence summary of the dish.",
+  "description": "One sentence summary of the dish in English.",
   "ingredients": ["quantity unit ingredient", "..."],
   "steps": [
     {
       "step": 1,
       "title": "Short step title",
       "description": "Clear instruction for this step.",
-      "tip": "Optional helpful tip or null"
+      "tip": "Optional helpful tip or null",
+      "note": "Specific things, cues, or warnings mentioned in the video for this step, or null",
+      "timerSeconds": 120
     }
   ],
+  "translations": {
+    "ta": {
+      "title": "Recipe Title in Tamil",
+      "description": "One sentence summary in Tamil.",
+      "ingredients": ["ingredients translated into Tamil", "..."],
+      "steps": [
+        {
+          "step": 1,
+          "title": "Short step title in Tamil",
+          "description": "Clear instruction in Tamil.",
+          "tip": "Optional helpful tip in Tamil or null",
+          "note": "Video note translated into Tamil or null"
+        }
+      ]
+    }
+  },
   "videoSteps": {
     "url": "<the youtube url>",
     "steps": {
@@ -36,7 +54,11 @@ Watch this cooking YouTube video carefully and extract the recipe as strict JSON
     }
   }
 }
-For videoSteps.steps, map each step number (as a string key) to its approximate start timestamp in whole seconds.
+Rules:
+- If the video mentions a specific timing for a step (e.g. boil for 2 minutes, sauté for 90 seconds), set "timerSeconds" to that duration in whole seconds (otherwise null).
+- If the video mentions specific cues, substitutions, or warnings in a step (e.g. "keep flame low", "do not cover"), put them in "note".
+- For videoSteps.steps, map each step number (as a string key) to its approximate start timestamp in whole seconds.
+- Always include the full Tamil translation under translations.ta matching every ingredient and step.
 Return ONLY valid JSON with no markdown code fences.
 ''';
 

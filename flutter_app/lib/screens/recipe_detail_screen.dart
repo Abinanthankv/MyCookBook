@@ -6,13 +6,20 @@ import '../providers/cookbook_provider.dart';
 import '../utils/time_formatter.dart';
 import 'cooking_mode_screen.dart';
 
-class RecipeDetailScreen extends StatelessWidget {
+class RecipeDetailScreen extends StatefulWidget {
   final Recipe recipe;
 
   const RecipeDetailScreen({super.key, required this.recipe});
 
+  @override
+  State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
+}
+
+class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
+  String _language = 'en';
+
   Future<void> _openVideo(BuildContext context, {int? startSeconds}) async {
-    final url = recipe.videoUrl;
+    final url = widget.recipe.videoUrl;
     if (url == null || url.isEmpty) return;
     final uri = Uri.tryParse(
       startSeconds != null && !url.contains('t=')
@@ -31,9 +38,16 @@ class RecipeDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final recipe = widget.recipe;
     final provider = context.watch<CookbookProvider>();
     final isFavorite = provider.isFavorite(recipe.id);
     final theme = Theme.of(context);
+    final isTamil = _language == 'ta';
+
+    final title = recipe.localizedTitle(_language);
+    final description = recipe.localizedDescription(_language);
+    final ingredients = recipe.localizedIngredients(_language);
+    final steps = recipe.localizedSteps(_language);
 
     final ingredientsSection = Card(
       child: Padding(
@@ -44,7 +58,7 @@ class RecipeDetailScreen extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'Ingredients',
+                  isTamil ? 'தேவையான பொருட்கள்' : 'Ingredients',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -53,22 +67,26 @@ class RecipeDetailScreen extends StatelessWidget {
                 TextButton.icon(
                   onPressed: () {
                     provider.addIngredientsToShoppingList(
-                      recipe.ingredients,
-                      recipeTitle: recipe.title,
+                      ingredients,
+                      recipeTitle: title,
                     );
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Added all ingredients to shopping list'),
+                      SnackBar(
+                        content: Text(
+                          isTamil
+                              ? 'அனைத்துப் பொருட்களும் பட்டியலில் சேர்க்கப்பட்டன'
+                              : 'Added all ingredients to shopping list',
+                        ),
                       ),
                     );
                   },
                   icon: const Icon(Icons.add_shopping_cart, size: 18),
-                  label: const Text('Add all'),
+                  label: Text(isTamil ? 'சேர்' : 'Add all'),
                 ),
               ],
             ),
             const Divider(),
-            ...recipe.ingredients.map(
+            ...ingredients.map(
               (ingredient) => ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
@@ -80,7 +98,7 @@ class RecipeDetailScreen extends StatelessWidget {
                   onPressed: () {
                     provider.addToShoppingList(
                       ingredient,
-                      recipeTitle: recipe.title,
+                      recipeTitle: title,
                     );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('Added "$ingredient"')),
@@ -101,14 +119,23 @@ class RecipeDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Instructions',
+              isTamil ? 'செய்முறை' : 'Instructions',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 12),
-            ...recipe.steps.map(
-              (step) => Padding(
+            ...steps.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final step = entry.value;
+              final baseStep = recipe.steps[idx];
+              final stepTimer = step.timerSeconds ??
+                  baseStep.timerSeconds ??
+                  TimeFormatter.parseStepDurationSeconds(
+                    '${baseStep.title} ${baseStep.description}',
+                  );
+
+              return Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,6 +165,38 @@ class RecipeDetailScreen extends StatelessWidget {
                             ),
                           const SizedBox(height: 2),
                           Text(step.description),
+                          if (step.note != null && step.note!.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.tertiaryContainer
+                                    .withValues(alpha: 0.6),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    Icons.sticky_note_2_outlined,
+                                    size: 16,
+                                    color:
+                                        theme.colorScheme.onTertiaryContainer,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      step.note!,
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: theme
+                                            .colorScheme.onTertiaryContainer,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                           if (step.tip != null && step.tip!.isNotEmpty) ...[
                             const SizedBox(height: 6),
                             Container(
@@ -169,18 +228,38 @@ class RecipeDetailScreen extends StatelessWidget {
                               ),
                             ),
                           ],
+                          if (stepTimer != null && stepTimer > 0) ...[
+                            const SizedBox(height: 6),
+                            ActionChip(
+                              avatar: const Icon(Icons.timer_outlined, size: 16),
+                              label: Text(
+                                '${isTamil ? 'டைமர்' : 'Timer'}: ${TimeFormatter.formatSeconds(stepTimer)}',
+                              ),
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => CookingModeScreen(
+                                      recipe: recipe,
+                                      initialStepIndex: idx,
+                                      initialLanguage: _language,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                           if (recipe.videoUrl != null &&
                               step.videoTimestampSeconds != null)
                             Align(
                               alignment: Alignment.centerLeft,
                               child: TextButton.icon(
                                 onPressed: () {
-                                  final idx = recipe.steps.indexOf(step);
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (_) => CookingModeScreen(
                                         recipe: recipe,
-                                        initialStepIndex: idx >= 0 ? idx : 0,
+                                        initialStepIndex: idx,
+                                        initialLanguage: _language,
                                       ),
                                     ),
                                   );
@@ -197,8 +276,8 @@ class RecipeDetailScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ),
+              );
+            }),
           ],
         ),
       ),
@@ -206,7 +285,7 @@ class RecipeDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(recipe.title),
+        title: Text(title),
         actions: [
           if (recipe.videoUrl != null && recipe.videoUrl!.isNotEmpty)
             IconButton(
@@ -228,12 +307,15 @@ class RecipeDetailScreen extends StatelessWidget {
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => CookingModeScreen(recipe: recipe),
+              builder: (_) => CookingModeScreen(
+                recipe: recipe,
+                initialLanguage: _language,
+              ),
             ),
           );
         },
         icon: const Icon(Icons.play_arrow),
-        label: const Text('Start Cooking'),
+        label: Text(isTamil ? 'சமைக்க தொடங்கு' : 'Start Cooking'),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -266,8 +348,28 @@ class RecipeDetailScreen extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 16),
+                if (recipe.hasTamil) ...[
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(
+                        value: 'en',
+                        label: Text('English'),
+                        icon: Icon(Icons.translate),
+                      ),
+                      ButtonSegment(
+                        value: 'ta',
+                        label: Text('தமிழ்'),
+                      ),
+                    ],
+                    selected: {_language},
+                    onSelectionChanged: (selection) {
+                      setState(() => _language = selection.first);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Text(
-                  recipe.description,
+                  description,
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 12),
