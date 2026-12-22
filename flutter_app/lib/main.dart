@@ -6,6 +6,7 @@ import 'screens/collections_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/shopping_screen.dart';
+import 'services/update_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,6 +47,19 @@ class AdaptiveShell extends StatefulWidget {
 
 class _AdaptiveShellState extends State<AdaptiveShell> {
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
+  }
+
+  Future<void> _checkForUpdates() async {
+    final update = await UpdateService.checkForUpdate();
+    if (update != null && mounted) {
+      await UpdateService.showUpdateDialog(context, update);
+    }
+  }
 
   static const _screens = [
     HomeScreen(),
