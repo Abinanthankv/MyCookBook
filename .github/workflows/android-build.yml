@@ -21,7 +21,7 @@ permissions:
 env:
   APP_NAME: Mycookbook
   APP_VERSION: ${{ github.event.inputs.version || '0.01' }}
-  BUILD_NUMBER: "1"
+  BUILD_NUMBER: ${{ github.run_number }}
   GRADLE_OPTS: "-Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Dorg.gradle.workers.max=4"
 
 jobs:
