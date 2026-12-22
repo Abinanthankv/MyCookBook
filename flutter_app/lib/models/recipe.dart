@@ -22,6 +22,13 @@ class RecipeStep {
       videoTimestampSeconds: timestamp,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'step': step,
+        'title': title,
+        'description': description,
+        if (tip != null) 'tip': tip,
+      };
 }
 
 class Recipe {
@@ -82,6 +89,33 @@ class Recipe {
           .toList(),
       steps: parsedSteps,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    final stepTimestamps = <String, int>{};
+    for (final s in steps) {
+      if (s.videoTimestampSeconds != null) {
+        stepTimestamps['${s.step}'] = s.videoTimestampSeconds!;
+      }
+    }
+    return {
+      'id': id,
+      'title': title,
+      'category': category,
+      'prepTime': prepTime,
+      'cookTime': cookTime,
+      'servings': servings,
+      'difficulty': difficulty,
+      'description': description,
+      if (imageUrl != null) 'imageUrl': imageUrl,
+      if (videoUrl != null && videoUrl!.isNotEmpty)
+        'videoSteps': {
+          'url': videoUrl,
+          'steps': stepTimestamps,
+        },
+      'ingredients': ingredients,
+      'steps': steps.map((s) => s.toJson()).toList(),
+    };
   }
 }
 

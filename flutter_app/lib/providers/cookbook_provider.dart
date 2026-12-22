@@ -8,28 +8,37 @@ class CookbookProvider extends ChangeNotifier {
   static const _favoritesKey = 'favorite_recipe_ids';
   static const _shoppingKey = 'shopping_list_items';
   static const _historyKey = 'cook_history_entries';
+  static const _customRecipesKey = 'custom_recipes_json';
+  static const _geminiApiKeyKey = 'gemini_api_key';
+  static const _geminiModelKey = 'gemini_model';
 
-  List<Recipe> _recipes = [];
+  List<Recipe> _bundledRecipes = [];
+  List<Recipe> _customRecipes = [];
   Set<String> _favoriteIds = {};
   List<ShoppingItem> _shoppingList = [];
   List<CookHistoryEntry> _cookHistory = [];
+  String _geminiApiKey = '';
+  String _geminiModel = 'gemini-2.5-flash';
   bool _isLoading = true;
   String? _error;
 
-  List<Recipe> get recipes => List.unmodifiable(_recipes);
+  List<Recipe> get recipes => List.unmodifiable([..._customRecipes, ..._bundledRecipes]);
   Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
   List<ShoppingItem> get shoppingList => List.unmodifiable(_shoppingList);
   List<CookHistoryEntry> get cookHistory => List.unmodifiable(_cookHistory);
+  String get geminiApiKey => _geminiApiKey;
+  String get geminiModel => _geminiModel;
+  bool get hasGeminiApiKey => _geminiApiKey.trim().isNotEmpty;
   bool get isLoading => _isLoading;
   String? get error => _error;
 
   List<String> get categories {
-    final cats = _recipes.map((r) => r.category).toSet().toList()..sort();
+    final cats = recipes.map((r) => r.category).toSet().toList()..sort();
     return ['All', ...cats];
   }
 
   List<Recipe> get favoriteRecipes =>
-      _recipes.where((r) => _favoriteIds.contains(r.id)).toList();
+      recipes.where((r) => _favoriteIds.contains(r.id)).toList();
 
   Future<void> load() async {
     _isLoading = true;
@@ -39,11 +48,22 @@ class CookbookProvider extends ChangeNotifier {
     try {
       final rawJson = await rootBundle.loadString('assets/data/recipes.json');
       final decoded = jsonDecode(rawJson) as List<dynamic>;
-      _recipes = decoded
+      _bundledRecipes = decoded
           .map((item) => Recipe.fromJson(item as Map<String, dynamic>))
           .toList();
 
       final prefs = await SharedPreferences.getInstance();
+      _geminiApiKey = prefs.getString(_geminiApiKeyKey) ?? '';
+      _geminiModel = prefs.getString(_geminiModelKey) ?? 'gemini-2.5-flash';
+
+      final customRaw = prefs.getString(_customRecipesKey);
+      if (customRaw != null && customRaw.isNotEmpty) {
+        final list = jsonDecode(customRaw) as List<dynamic>;
+        _customRecipes = list
+            .map((item) => Recipe.fromJson(item as Map<String, dynamic>))
+            .toList();
+      }
+
       _favoriteIds = (prefs.getStringList(_favoritesKey) ?? const []).toSet();
 
       final shoppingRaw = prefs.getString(_shoppingKey);
@@ -68,6 +88,29 @@ class CookbookProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> setGeminiConfig({
+    required String apiKey,
+    required String model,
+  }) async {
+    _geminiApiKey = apiKey.trim();
+    _geminiModel = model.trim().isEmpty ? 'gemini-2.5-flash' : model.trim();
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_geminiApiKeyKey, _geminiApiKey);
+    await prefs.setString(_geminiModelKey, _geminiModel);
+  }
+
+  Future<void> addCustomRecipe(Recipe recipe) async {
+    _customRecipes.removeWhere((r) => r.id == recipe.id);
+    _customRecipes.insert(0, recipe);
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _customRecipesKey,
+      jsonEncode(_customRecipes.map((r) => r.toJson()).toList()),
+    );
   }
 
   bool isFavorite(String recipeId) => _favoriteIds.contains(recipeId);
@@ -160,11 +203,13 @@ class CookbookProvider extends ChangeNotifier {
   }
 
   Future<void> clearUserData() async {
+    _customRecipes.clear();
     _favoriteIds.clear();
     _shoppingList.clear();
     _cookHistory.clear();
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_customRecipesKey);
     await prefs.remove(_favoritesKey);
     await prefs.remove(_shoppingKey);
     await prefs.remove(_historyKey);
